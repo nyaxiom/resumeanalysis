@@ -24,7 +24,7 @@ class Embeddings:
             if self._identity is None:
                 s = self.settings
                 config = [
-                    "e5-passage-title-description-v1",
+                    "e5-passage-title-description-v2-transformers5",
                     s.e5_model,
                     s.e5_revision,
                     s.e5_device,
@@ -126,7 +126,7 @@ class Embeddings:
             tokens = tokenizer.encode(text, add_special_tokens=False, truncation=False)
             for start in range(0, max(1, len(tokens)), capacity - s.e5_overlap):
                 part = tokens[start : start + capacity]
-                chunks.append(tokenizer.build_inputs_with_special_tokens(prefix + part))
+                chunks.append([tokenizer.cls_token_id, *prefix, *part, tokenizer.sep_token_id])
                 owners.append(owner)
                 weights.append(max(1, len(part) - (s.e5_overlap if start else 0)))
                 if start + capacity >= len(tokens):

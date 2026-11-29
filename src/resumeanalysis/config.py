@@ -1,5 +1,6 @@
 """Environment configuration; reading it never loads model weights."""
 
+import json
 import os
 from pathlib import Path
 from typing import Literal
@@ -7,6 +8,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
+
+from .outcomes import RewardPolicy
 
 
 class Settings(BaseModel):
@@ -23,6 +26,21 @@ class Settings(BaseModel):
     e5_overlap: int = Field(default=32, ge=0)
     learning_rate: float = Field(default=0.05, gt=0, le=1)
     l2: float = Field(default=0.001, ge=0, le=1)
+    gemma_model: str = "google/gemma-4-26B-A4B-it"
+    gemma_revision: str = Field(
+        default="4d7ae4984b7db7de8f8457170b3f1a419ee76d52", pattern="^[0-9a-f]{40}$"
+    )
+    gemma_dtype: Literal["float32", "bfloat16", "float16"] = "bfloat16"
+    gemma_device: Literal["cpu", "cuda"] = "cpu"
+    gemma_quantization: Literal["none", "4bit"] = "none"
+    gemma_temperature: float = Field(1.0, gt=0, le=3)
+    gemma_sample: bool = False
+    gemma_max_tokens: int = Field(512, ge=1, le=2048)
+    gemma_context: int = Field(8192, ge=128, le=32768)
+    adapter_repo: str = "ApplyPilot/gemma-adapters"
+    adapter_revision: str | None = Field(None, pattern="^(approved|[0-9a-f]{40})$")
+    reward_policy: RewardPolicy = Field(default_factory=RewardPolicy)
+    observation_days: int = Field(30, ge=1)
     qwen_model: str = "Qwen/Qwen3-4B-Instruct-2507"
     qwen_revision: str = "cdbee75f17c01a7cc42f958dc650907174af0554"
     qwen_local_path: Path | None = None
@@ -49,6 +67,8 @@ class Settings(BaseModel):
     def validate_models(self):
         if self.e5_overlap >= self.e5_max_length - 8:
             raise ValueError("E5 overlap must leave room for content and prefix tokens")
+        if self.gemma_quantization == "4bit" and self.gemma_device != "cuda":
+            raise ValueError("4-bit Gemma requires the optional CUDA quantization backend")
         for model in ("e5", "qwen"):
             revision = getattr(self, f"{model}_revision")
             if not getattr(self, f"{model}_local_path") and (
@@ -64,6 +84,13 @@ class Settings(BaseModel):
         values = {}
         for name in cls.model_fields:
             value = os.getenv(f"RESUMEANALYSIS_{name.upper()}")
+            if value is not None and name == "reward_policy":
+                values[name] = json.loads(value)
+                continue
             if value is not None:
-                values[name] = None if value == "" and name.endswith(("_path", "_dir")) else value
+                values[name] = (
+                    None
+                    if value == "" and name.endswith(("_path", "_dir", "adapter_revision"))
+                    else value
+                )
         return cls.model_validate(values)

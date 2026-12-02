@@ -37,7 +37,7 @@ supply missing upstream attribution. No rights holder is inferred from a usernam
 The service downloads weights separately or loads operator-supplied local snapshots.
 Changing model IDs requires reviewing the replacement model's own terms. Keep model
 cards, licenses, and any upstream NOTICE files with redistributed model assets.
-No fine-tuned weights or dataset-derived artifacts are shipped by this service.
+The packaged classifier.json contains aggregate logistic-regression coefficients fitted on synthetic matching pairs.
 
 ## Libraries
 
@@ -85,7 +85,7 @@ image/version provenance in `LICENSES/postgres/server.json`. The server and Dock
 image are not shipped in the Python package; distributing a complete image also
 requires reviewing its other OS and package notices.
 
-`zvictor12/pet_proj` at commit `65d400cd4a1851e98f3c19dc44b391c444147447`
+`zvictor12/pet_proj` at commit `b7c1871b4fccc7460f9e8e742511d057c2d1ac9e`
 was read as an integration reference. No source files were copied from that repo,
 and it was not modified.
 
@@ -102,3 +102,12 @@ have not been replaced with project copyright claims.
 
 The root MIT license remains appropriate for original project code. It does not
 clear third-party model/data rights or supersede their notice obligations.
+
+
+## Vacancy analysis and experimental training
+
+Production text generation uses [Google Gemma 4 26B A4B IT](https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52). The pinned card declares Apache-2.0. The multilingual pair experiment uses [mMARCO mMiniLMv2](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/1427fd652930e4ba29e8149678df786c240d8825), also declared Apache-2.0. Weights and tokenizers are downloaded separately. Review upstream notices, derivative-weight obligations, training consent and memorization exposure before distributing an adapter.
+
+Classifier coefficients derive from [candidate-matching-synthetic](https://huggingface.co/datasets/michaelozon/candidate-matching-synthetic/tree/178ab864dcad9910c5670d43e4bdbbb901a11f18). The source card declares MIT and attributes the corpus to Michael Ozon. Its synthetic records and dataset card remain outside the package. The comparison uses Qwen-generated English examples and heuristic labels.
+
+The runtime now uses Transformers 5 and huggingface_hub. Optional experiments use PEFT, scikit-learn and PyArrow. Original distribution license files for the locked versions, including upstream notices where present, are in [LICENSES/vacancy_analysis](LICENSES/vacancy_analysis/). PyArrow wheels can contain additional bundled dependencies. Review the installed wheel and transitives when redistributing an environment. Existing notices for earlier releases are retained.

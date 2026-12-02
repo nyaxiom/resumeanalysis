@@ -1,9 +1,10 @@
-"""One lazy Transformers/Qwen backend adapted from the existing local runtime."""
+"""Resume-grounded letter validation and the optional legacy Qwen backend."""
 
 import re
 import threading
 
 from resumeanalysis.config import Settings
+from resumeanalysis.gemma import Gemma, Generator
 from resumeanalysis.prompts import build_messages
 
 
@@ -90,12 +91,15 @@ class Qwen:
 
 
 class CoverLetters:
-    def __init__(self, settings: Settings, backend=None):
+    def __init__(self, settings: Settings, backend: Generator | None = None):
         self.settings = settings
-        self.backend = backend if backend is not None else Qwen(settings)
+        self.backend = backend if backend is not None else Gemma(settings)
 
     def generate(self, request):
         output = self.backend.generate(build_messages(request, self.settings.letter_max_words))
+        return self.validate(output, request)
+
+    def validate(self, output, request):
         if not isinstance(output, str) or not output.strip():
             raise InvalidLetter("The model returned an empty letter")
         text = output.strip()

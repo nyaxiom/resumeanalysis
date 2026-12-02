@@ -1,9 +1,12 @@
 """ML-only ORM tables. These user IDs refer to the trusted caller's identities."""
 
+from datetime import datetime
+
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Identity,
@@ -12,6 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -59,3 +63,35 @@ class MLFeedback(Base):
     title: Mapped[str] = mapped_column(Text)
     description: Mapped[str] = mapped_column(Text)
     liked: Mapped[bool] = mapped_column(Boolean)
+
+
+class ApplicationBinding(Base):
+    __tablename__ = "ml_application_bindings"
+    user_id: Mapped[str] = mapped_column(String(200), primary_key=True)
+    application_id: Mapped[str] = mapped_column(String(200), primary_key=True)
+    generation_id: Mapped[str] = mapped_column(
+        ForeignKey("ml_generations.generation_id"), unique=True
+    )
+
+
+class Generation(Base):
+    __tablename__ = "ml_generations"
+    generation_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(200))
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    payload: Mapped[dict] = mapped_column(JSONB)
+
+
+class ApplicationEvent(Base):
+    __tablename__ = "ml_application_events"
+    event_id: Mapped[str] = mapped_column(String(200), primary_key=True)
+    generation_id: Mapped[str] = mapped_column(
+        ForeignKey("ml_generations.generation_id"), index=True
+    )
+    payload: Mapped[dict] = mapped_column(JSONB)
+
+
+class TrainingRun(Base):
+    __tablename__ = "ml_training_runs"
+    run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSONB)

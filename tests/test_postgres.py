@@ -49,13 +49,13 @@ def test_migrations_repeat_and_leave_backend_tables_untouched(empty_database_url
     command.upgrade(config, "head")
     command.upgrade(config, "head")
     command.current(config)
-    assert "0001_ml_preferences" in output.getvalue()
+    assert "0002_outcomes" in output.getvalue()
     command.check(config)  # ORM/migration agreement; ignores foreign tables.
 
     async def inspect(connection):
         assert (
             await connection.fetchval("SELECT version_num FROM ml_alembic_version")
-            == "0001_ml_preferences"
+            == "0002_outcomes"
         )
         assert (
             await connection.fetchval("SELECT version_num FROM alembic_version")

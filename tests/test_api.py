@@ -113,9 +113,21 @@ def test_request_validation(client, path, body):
     assert all("input" not in error for error in response.json()["detail"])
 
 
-def test_only_three_product_endpoints(client):
+def test_service_endpoints(client):
     schema = client.get("/openapi.json").json()
-    assert set(schema["paths"]) == {"/rank", "/feedback", "/generate-cover-letter"}
+    assert set(schema["paths"]) == {
+        "/rank",
+        "/feedback",
+        "/generate-cover-letter",
+        "/match",
+        "/analyze",
+        "/summarize",
+        "/parse-resume",
+        "/applications/events",
+        "/models/version",
+        "/health",
+        "/ready",
+    }
     assert (
         "not a probability"
         in schema["components"]["schemas"]["RankedVacancy"]["properties"]["score"]["description"]

@@ -1,0 +1,71 @@
+{
+  "selected": "text-skills",
+  "val_macro_f1": {
+    "text-skills": 1.0,
+    "E5": 0.566847186249117,
+    "combined": 1.0
+  },
+  "test_size": 147,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "macro_f1": 1.0,
+  "roc_auc": 1.0,
+  "pr_auc": 1.0,
+  "confusion": [
+    [
+      74,
+      0
+    ],
+    [
+      0,
+      73
+    ]
+  ],
+  "classifier_batch_seconds": 0.00024113500001021748,
+  "mixed_label_multi_vacancy_candidates": 5,
+  "precision_at_1": 1.0,
+  "ndcg_at_3": 1.0,
+  "removed_near_duplicate_pairs": {
+    "train": 0,
+    "validation": 4,
+    "test": 1
+  },
+  "process_peak_rss_kib": 896464,
+  "source": {
+    "dataset_id": "michaelozon/candidate-matching-synthetic",
+    "revision": "178ab864dcad9910c5670d43e4bdbbb901a11f18",
+    "license": "mit",
+    "label_provenance": "Qwen-generated profiles/jobs, heuristic skill-overlap matches",
+    "sha256": {
+      "resumes/train-00000-of-00001.parquet": "4a25add9c3a620c4c396e867063e390fc8084f9b53ed8135def049303a29d7a4",
+      "jobs/train-00000-of-00001.parquet": "c13d7c7e0ab510e81117974027de1364f973a27b3cacc8fabfbd8851c352c871",
+      "matches/train-00000-of-00001.parquet": "dab24e40948b2da348c6df7072b5b5fe3bb6ef8cab335f88eef5d5667ee79a92",
+      "README.md": "7a8c23a8a8721e2f977431a4d05e20dbe8a52d19f4f9fd33aceac5334ec7b4cc"
+    }
+  },
+  "splits": {
+    "train": {
+      "rows": 696,
+      "positives": 348,
+      "candidates": 664,
+      "vacancies": 174,
+      "sha256": "36fede4f3bd7f9566b0f712e5613ee8e1500eb4808bd8a20ee4e943fa57f7eab"
+    },
+    "validation": {
+      "rows": 146,
+      "positives": 74,
+      "candidates": 138,
+      "vacancies": 38,
+      "sha256": "b0a100643ac1b5b438e9666b646412751d85ded71d678f4ac51a7e51754e5fb7"
+    },
+    "test": {
+      "rows": 147,
+      "positives": 73,
+      "candidates": 137,
+      "vacancies": 38,
+      "sha256": "8a2aa206c4fc816836071138e37dd032b3b46f2bbfd4e6f842c04b15889a597a"
+    }
+  }
+}
